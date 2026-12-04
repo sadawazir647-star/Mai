@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mansoor AI — Free Next-Gen AI Video Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #4285F4;
+      --purple: #9B72CB;
+      --coral: #D96570;
+      --emerald: #34A853;
+      --amber: #FBBC04;
+
+      --bg: #0B0F19;
+      --card: #131826;
+      --elevated: #1A2234;
+      --glass: rgba(21, 28, 44, 0.90);
+      --glass-header: rgba(21, 28, 44, 0.72);
+      --border: rgba(138, 180, 248, 0.18);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --glow-1: rgba(66, 133, 244, 0.16);
+      --glow-2: rgba(155, 114, 203, 0.14);
+      --glow-3: rgba(217, 101, 112, 0.08);
+      --logo-bg: #131B2E;
+      --brand-start: #E8F0FE;
+      --chip-text: #D2E3FC;
+      --user-bubble: linear-gradient(135deg, rgba(66,133,244,0.26), rgba(155,114,203,0.24));
+    }
+
+    html.light {
+      --bg: #F6F8FC;
+      --card: #FFFFFF;
+      --elevated: #EEF2FA;
+      --glass: rgba(255, 255, 255, 0.92);
+      --glass-header: rgba(255, 255, 255, 0.78);
+      --border: rgba(66, 133, 244, 0.16);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --glow-1: rgba(66, 133, 244, 0.09);
+      --glow-2: rgba(155, 114, 203, 0.08);
+      --glow-3: rgba(217, 101, 112, 0.05);
+      --logo-bg: #FFFFFF;
+      --brand-start: #174EA6;
+      --chip-text: #4285F4;
+      --user-bubble: linear-gradient(135deg, rgba(66,133,244,0.14), rgba(155,114,203,0.12));
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Ambient Background Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(70px);
+      animation: drift 10s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 52vw; height: 52vw; top: -15vw; left: 5vw; background: var(--glow-1); }
+    .orb-2 { width: 46vw; height: 46vw; bottom: -10vw; right: -5vw; background: var(--glow-2); animation-delay: -4s; }
+    .orb-3 { width: 34vw; height: 34vw; top: 32vh; left: 36vw; background: var(--glow-3); animation-delay: -7s; }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 24px) scale(1.06); }
+    }
+
+    /* App Layout */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* Collapsible Sidebar */
+    .sidebar {
+      width: 284px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      transition: margin-left 0.25s ease, transform 0.25s ease;
+      z-index: 40;
+    }
+    .sidebar.collapsed {
+      margin-left: -284px;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 35;
+    }
+
+    @media (max-width: 839px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        margin-left: 0 !important;
+        transform: translateX(-100%);
+      }
+      .sidebar.open-mobile {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open-mobile {
+        display: block;
+      }
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .brand-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.4px;
+      background: linear-gradient(90deg, var(--brand-start), var(--blue), var(--purple), var(--coral));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(66,133,244,0.18), rgba(155,114,203,0.22));
+      border: 1px solid rgba(66,133,244,0.45);
+      color: var(--chip-text);
+    }
+
+    .btn-new-chat {
+      margin-top: 14px;
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--coral));
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(66, 133, 244, 0.25);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-new-chat:hover { transform: translateY(-1px); opacity: 0.96; }
+
+    .credits-badge {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(52, 168, 83, 0.12);
+      border: 1px solid rgba(52, 168, 83, 0.35);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+      flex-shrink: 0;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    .sidebar-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sidebar-section-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .session-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--elevated) 60%, transparent);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .session-item:hover { background: var(--elevated); }
+    .session-item.active {
+      background: rgba(66, 133, 244, 0.16);
+      border-color: rgba(66, 133, 244, 0.65);
+    }
+    .session-thumb {
+      width: 50px;
+      height: 38px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(66,133,244,0.35), rgba(155,114,203,0.35));
+    }
+    .session-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .session-meta { flex: 1; min-width: 0; }
+    .session-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn-sm {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn-sm:hover { background: rgba(217, 101, 112, 0.15); color: var(--coral); }
+
+    .tpl-card-mini {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--elevated) 72%, transparent);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .tpl-card-mini:hover { border-color: var(--purple); }
+    .tpl-card-mini-title { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tpl-card-mini-desc { font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    .sidebar-footer-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      margin-top: 8px;
+    }
+    .sidebar-footer-btn.share-btn {
+      background: rgba(155, 114, 203, 0.14);
+      border-color: rgba(155, 114, 203, 0.42);
+    }
+    .sidebar-footer-btn:hover { opacity: 0.92; }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100vh;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--glass-header);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      z-index: 25;
+      gap: 8px;
+    }
+    .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--elevated); }
+
+    .live-dot {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .model-pill-wrap { position: relative; }
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--elevated);
+      border: 1px solid rgba(66,133,244,0.45);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 270px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple), var(--coral));
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    /* Dropdown Menu */
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      z-index: 60;
+      display: none;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu.up {
+      top: auto;
+      bottom: calc(100% + 6px);
+      left: 0;
+      transform: none;
+      min-width: 210px;
+    }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .dropdown-item:hover { background: var(--elevated); }
+
+    /* Scrollable Center Stage */
+    .stage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 24px 200px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stage-scroll::-webkit-scrollbar { width: 6px; }
+    .stage-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* Hero Showcase */
+    .hero-wrap {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(66,133,244,0.14);
+      border: 1px solid rgba(66,133,244,0.45);
+      color: var(--chip-text);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .hero-title {
+      margin-top: 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(25px, 3.5vw, 36px);
+      line-height: 1.2;
+      font-weight: 700;
+      text-align: center;
+      max-width: 820px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--coral), var(--blue));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientFlow 5s linear infinite;
+    }
+    @keyframes gradientFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    .hero-sub {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .showcase-grid {
+      margin-top: 24px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1024px) { .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+      .stage-scroll { padding: 16px 14px 210px 14px; }
+    }
+
+    .insp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .insp-card:hover { transform: translateY(-2px); border-color: rgba(66,133,244,0.55); }
+    .insp-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      overflow: hidden;
+      cursor: pointer;
+      background: #080C16;
+    }
+    .insp-media video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+    .insp-top-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .glass-tag {
+      background: rgba(0, 0, 0, 0.58);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .preview-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.68);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+    }
+    .preview-pill.playing { background: var(--blue); }
+    .insp-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .insp-title { font-size: 15px; font-weight: 600; }
+    .insp-prompt {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+    .btn-try-prompt {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 14px;
+      background: var(--elevated);
+      border: 1px solid rgba(66,133,244,0.45);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-try-prompt:hover { background: rgba(66,133,244,0.16); }
+
+    /* Chat Conversation Thread */
+    .chat-wrap {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .msg-row-user { display: flex; justify-content: flex-end; }
+    .user-bubble {
+      max-width: min(560px, 88%);
+      padding: 14px;
+      border-radius: 22px 6px 22px 22px;
+      background: var(--user-bubble);
+      border: 1px solid rgba(66,133,244,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .user-bubble img {
+      width: 160px;
+      height: 104px;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--card) 75%, transparent);
+      border: 1px solid var(--border);
+      color: var(--chip-text);
+    }
+
+    .msg-row-assistant { display: flex; align-items: flex-start; gap: 10px; }
+    .m-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--logo-bg);
+      border: 1.5px solid var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .assistant-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .assistant-bubble {
+      padding: 14px;
+      border-radius: 6px 20px 20px 20px;
+      background: color-mix(in srgb, var(--card) 90%, transparent);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .assistant-head { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--blue); }
+    .assistant-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-secondary); font-weight: 400; }
+    .assistant-text { font-size: 15px; line-height: 1.5; white-space: pre-line; }
+
+    /* Suggestion Cards */
+    .suggestion-card {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-gen-this {
+      align-self: flex-start;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Loading Shimmer Card */
+    .shimmer-card {
+      background: var(--card);
+      border-radius: 22px;
+      border: 1.5px solid rgba(155,114,203,0.65);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .shimmer-stage {
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(66,133,244,0.22), rgba(155,114,203,0.34), rgba(217,101,112,0.28), rgba(66,133,244,0.22));
+      background-size: 200% 200%;
+      animation: shimmerMove 1.8s linear infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .shimmer-orb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple), var(--coral));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .step-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    @media (max-width: 600px) { .step-row { grid-template-columns: 1fr; } }
+    .step-pill {
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .step-pill.active { background: rgba(66,133,244,0.16); border-color: rgba(66,133,244,0.6); color: var(--text-primary); }
+    .step-pill.done { background: rgba(52,168,83,0.14); border-color: rgba(52,168,83,0.5); color: var(--emerald); }
+    .progress-track { width: 100%; height: 6px; border-radius: 99px; background: var(--elevated); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue); border-radius: 99px; transition: width 0.5s ease; }
+
+    /* Theater Video Player Card */
+    .theater-card {
+      background: var(--card);
+      border-radius: 22px;
+      border: 1.2px solid rgba(155,114,203,0.48);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .theater-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .watermark-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .watermark-toggle.on {
+      background: rgba(66,133,244,0.18);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .video-stage {
+      position: relative;
+      width: 100%;
+      background: #060911;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      max-height: 410px;
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      max-height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-frame video {
+      width: 100%;
+      max-height: 410px;
+      object-fit: contain;
+      display: block;
+    }
+    .corner-watermark {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.58);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.92);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .video-controls-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.86));
+      padding: 18px 12px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .seek-slider {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+      height: 4px;
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 4px; }
+    .ctrl-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.12); }
+    .speed-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-btn.primary {
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      border-color: transparent;
+      color: #fff;
+    }
+    .action-btn:hover { opacity: 0.92; }
+
+    /* Floating Command Bar */
+    .command-dock-wrap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 14px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .command-dock-inner {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .chips-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    @media (max-width: 640px) {
+      .chips-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; }
+      .chips-row::-webkit-scrollbar { display: none; }
+    }
+    .chip-wrap { position: relative; flex-shrink: 0; }
+    .control-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .input-pill {
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(155,114,203,0.55);
+      border-radius: 28px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 36px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ref-preview-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+    }
+    .ref-preview-chip img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+
+    .input-row { display: flex; align-items: flex-end; gap: 6px; width: 100%; }
+    .attach-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .enhance-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(155,114,203,0.5);
+      background: rgba(155,114,203,0.18);
+      color: var(--purple);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .prompt-textarea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+      padding: 9px 4px;
+      max-height: 120px;
+      min-height: 40px;
+    }
+    .prompt-textarea::placeholder { color: var(--text-secondary); }
+
+    .send-btn {
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--coral));
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:disabled {
+      background: var(--elevated);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .provider-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .provider-opt.selected { background: rgba(66,133,244,0.14); border-color: var(--blue); }
+    .field-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 145px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-row" style="padding: 4px;">
+        <svg width="32" height="32" viewBox="0 0 100 100" aria-label="Mansoor AI logo">
+          <defs>
+            <linearGradient id="mGradSide" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4285F4"/>
+              <stop offset="50%" stop-color="#9B72CB"/>
+              <stop offset="100%" stop-color="#D96570"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="88" height="88" rx="26" fill="var(--logo-bg)" stroke="url(#mGradSide)" stroke-width="5"/>
+          <path d="M22 74 L22 30 L50 57 L78 30 L78 74" fill="none" stroke="url(#mGradSide)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="44,65 59,74 44,83" fill="#D96570"/>
+          <path d="M78 7 Q78 19 90 19 Q78 19 78 31 Q78 19 66 19 Q78 19 78 7 Z" fill="#FFFFFF"/>
+        </svg>
+        <span class="brand-text">Mansoor AI</span>
+        <span class="brand-badge">Studio</span>
+      </div>
+
+      <button class="btn-new-chat" onclick="startNewChat()">
+        <span>+</span>
+        <span>New Chat / Video</span>
+      </button>
+
+      <div class="credits-badge">
+        <span>∞</span>
+        <span>Free Credits: Unlimited</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-scroll">
+        <div class="sidebar-section-head">
+          <span class="sidebar-section-title" style="color: var(--text-primary);">
+            <span style="color: var(--blue);">◷</span> My Creations
+          </span>
+        </div>
+        <div id="sessionList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <div class="divider"></div>
+
+        <div class="sidebar-section-head">
+          <span class="sidebar-section-title">
+            <span style="color: var(--purple);">✦</span> Prompt Templates
+          </span>
+          <span style="color: var(--blue); font-size: 11.5px; cursor: pointer;" onclick="openTemplatesModal()">View All</span>
+        </div>
+        <div id="sidebarTemplates" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <button class="sidebar-footer-btn share-btn" onclick="shareMansoorApp()">
+        <span style="color: var(--purple); font-size: 16px;">↗</span>
+        <div>
+          <div style="font-size:13px; font-weight:600;">Share Mansoor AI App</div>
+          <div style="font-size:10.5px; color:var(--text-secondary);">Invite friends to create free AI videos</div>
+        </div>
+      </button>
+
+      <button class="sidebar-footer-btn" onclick="openSettingsModal()">
+        <span style="color: var(--blue); font-size: 16px;">⚙</span>
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:13px; font-weight:600;">API &amp; Engine Settings</div>
+          <div id="sidebarEngineStatus" class="font-mono" style="font-size:10px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mode: Free Studio Simulation</div>
+        </div>
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+          <div class="brand-row">
+            <svg width="30" height="30" viewBox="0 0 100 100" aria-label="Mansoor AI logo">
+              <defs>
+                <linearGradient id="mGradTop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4285F4"/>
+                  <stop offset="50%" stop-color="#9B72CB"/>
+                  <stop offset="100%" stop-color="#D96570"/>
+                </linearGradient>
+              </defs>
+              <rect x="6" y="6" width="88" height="88" rx="26" fill="var(--logo-bg)" stroke="url(#mGradTop)" stroke-width="5"/>
+              <path d="M22 74 L22 30 L50 57 L78 30 L78 74" fill="none" stroke="url(#mGradTop)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+              <polygon points="44,65 59,74 44,83" fill="#D96570"/>
+              <path d="M78 7 Q78 19 90 19 Q78 19 78 31 Q78 19 66 19 Q78 19 78 7 Z" fill="#FFFFFF"/>
+            </svg>
+            <span class="brand-text">Mansoor AI</span>
+            <span class="brand-badge">Studio</span>
+          </div>
+        </div>
+
+        <div class="model-pill-wrap">
+          <button id="modelSelectorBtn" class="model-pill" onclick="toggleDropdown('modelDropdown', event)">
+            <span style="color: var(--blue);">✦</span>
+            <span id="selectedModelLabel">Mansoor Veo-2 Turbo (Free)</span>
+            <span style="color: var(--text-secondary);">▾</span>
+          </button>
+          <div id="modelDropdown" class="dropdown-menu"></div>
+        </div>
+
+        <div class="top-right">
+          <button class="icon-btn" onclick="openSettingsModal()" title="API Settings">
+            <span>⚙</span>
+            <span id="liveApiDot" class="live-dot" style="display:none;"></span>
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">☀</button>
+          <div class="avatar-circle" onclick="openSettingsModal()" title="Mansoor AI Profile">M</div>
+        </div>
+      </header>
+
+      <!-- Scrollable Hero or Chat Workspace -->
+      <div id="stageScroll" class="stage-scroll"></div>
+
+      <!-- Floating Gemini-Style Command Bar -->
+      <div class="command-dock-wrap">
+        <div class="command-dock-inner">
+          <div class="chips-row">
+            <div class="chip-wrap">
+              <button class="control-chip" onclick="toggleDropdown('ratioDropdown', event)">
+                <span style="color:var(--blue);">▭</span>
+                <span id="chipRatioLabel">16:9 (YouTube)</span>
+                <span style="color:var(--text-secondary);">▾</span>
+              </button>
+              <div id="ratioDropdown" class="dropdown-menu up"></div>
+            </div>
+            <div class="chip-wrap">
+              <button class="control-chip" onclick="toggleDropdown('styleDropdown', event)">
+                <span style="color:var(--blue);">◈</span>
+                <span id="chipStyleLabel">Photorealistic</span>
+                <span style="color:var(--text-secondary);">▾</span>
+              </button>
+              <div id="styleDropdown" class="dropdown-menu up"></div>
+            </div>
+            <div class="chip-wrap">
+              <button class="control-chip" onclick="toggleDropdown('motionDropdown', event)">
+                <span style="color:var(--blue);">🎥</span>
+                <span id="chipMotionLabel">Zoom In</span>
+                <span style="color:var(--text-secondary);">▾</span>
+              </button>
+              <div id="motionDropdown" class="dropdown-menu up"></div>
+            </div>
+            <div class="chip-wrap">
+              <button class="control-chip" onclick="cycleDuration()">
+                <span style="color:var(--blue);">⏱</span>
+                <span id="chipDurationLabel">5s</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="input-pill">
+            <div id="refPreviewWrap" style="display:none;" class="ref-preview-chip">
+              <img id="refPreviewImg" src="" alt="Starting frame" />
+              <div>
+                <div style="font-size:11.5px; font-weight:600;">Starting Frame Attached</div>
+                <div class="font-mono" style="font-size:10px; color:var(--blue);">Image-to-Video Mode</div>
+              </div>
+              <button class="icon-btn-sm" onclick="clearReferenceImage()" title="Remove frame">✕</button>
+            </div>
+
+            <div class="input-row">
+              <input id="imageFileInput" type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event)" />
+              <button class="attach-btn" onclick="document.getElementById('imageFileInput').click()" title="Upload starting frame">🖼</button>
+              <textarea id="promptInput" class="prompt-textarea" rows="1" placeholder="Describe a video, ask for ideas, or attach a frame…" oninput="autoResizeInput(this)" onkeydown="handleInputKey(event)"></textarea>
+              <button class="enhance-btn" onclick="magicEnhancePrompt()" title="Magic Enhance">✦</button>
+              <button id="sendBtn" class="send-btn" onclick="sendMessage()">
+                <span>▶</span>
+                <span>Send</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="font-display" style="font-size:18px;">Mansoor AI Engine &amp; API Settings</h3>
+        <button class="icon-btn-sm" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary);">
+        Choose a live video engine via <span class="font-mono">generateVideoAPI()</span>, or stay in Free Built-In Studio mode for instant HD previews.
+      </p>
+      <div id="providerList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div id="apiKeyGroup" style="display:none;">
+        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:6px;">API Key</label>
+        <input id="apiKeyInput" type="password" class="field-input" placeholder="Paste your live API key here…" />
+      </div>
+      <div class="provider-opt" style="justify-content:space-between;" onclick="toggleWatermark()">
+        <div>
+          <div style="font-size:13px; font-weight:600;">Created with Mansoor AI</div>
+          <div style="font-size:11.5px; color:var(--text-secondary);">Show corner badge on generated videos</div>
+        </div>
+        <input id="settingsWatermarkCheck" type="checkbox" checked style="width:18px; height:18px; accent-color:var(--blue);" onclick="event.stopPropagation(); toggleWatermark();" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="action-btn" onclick="resetEngineFree()">Reset Free</button>
+        <button class="action-btn primary" onclick="saveSettingsModal()">✓ Save Engine</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt Templates Modal -->
+  <div id="templatesModal" class="modal-backdrop" onclick="if(event.target===this) closeTemplatesModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="font-display" style="font-size:18px;"><span style="color:var(--purple);">✦</span> Prompt Templates</h3>
+        <button class="icon-btn-sm" onclick="closeTemplatesModal()">✕</button>
+      </div>
+      <div id="templatesModalList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SAMPLE_VIDEOS = [
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+      "https://storage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4"
+    ];
+
+    const MODELS = [
+      { id: "MANSOOR_VEO_2_TURBO", name: "Mansoor Veo-2 Turbo (Free)", badge: "FREE", sub: "Fast 1080p • Spatial Audio • Unlimited" },
+      { id: "CINEMATIC_PRO_4K", name: "Cinematic Pro 4K", badge: "4K HDR", sub: "Anamorphic Depth • Film Grain" },
+      { id: "ANIME_MOTION", name: "Anime Motion", badge: "60 FPS", sub: "Stylized Sakuga • Fluid Keyframes" }
+    ];
+
+    const RATIOS = [
+      { label: "16:9", hint: "YouTube" },
+      { label: "9:16", hint: "Reels/TikTok" },
+      { label: "1:1", hint: "Square" },
+      { label: "21:9", hint: "Cinema" }
+    ];
+
+    const STYLES = ["Photorealistic", "3D Pixar Style", "Anime", "Cyberpunk", "Drone Shot", "Slow-Mo"];
+    const MOTIONS = ["Static", "Zoom In", "Pan Left/Right", "FPV Flythrough"];
+    const DURATIONS = ["5s", "10s"];
+
+    const PROVIDERS = [
+      { id: "SIMULATED", name: "Mansoor AI Studio (Free Built-In)", hint: "Instant simulated studio with HD sample playback" },
+      { id: "GOOGLE_VEO", name: "Google Veo (Gemini / Vertex API)", hint: "https://generativelanguage.googleapis.com/v1beta/models/veo-2.0-generate-001:predictLongRunning" },
+      { id: "FAL_AI", name: "Fal.ai (Veo-2 / Kling)", hint: "https://queue.fal.run/fal-ai/veo2" },
+      { id: "REPLICATE", name: "Replicate (Video Diffusion)", hint: "https://api.replicate.com/v1/predictions" }
+    ];
+
+    const INSPIRATION_CARDS = [
+      { id: "insp_cyberpunk", title: "Neon Shibuya Midnight", prompt: "Rain-slicked cyberpunk Tokyo alley at midnight, glowing holographic kanji signs reflecting in wet asphalt puddles, anamorphic blue and magenta lens flare, slow dolly push-in", style: "Cyberpunk", ratio: "16:9", motion: "Pan Left/Right", duration: "10s", model: "CINEMATIC_PRO_4K", videoUrl: SAMPLE_VIDEOS[0], art: ["#091326","#4285F4","#D96570"] },
+      { id: "insp_cosmos", title: "Astral Nebula Drift", prompt: "Lone astronaut floating weightlessly before a colossal luminous violet and electric-blue nebula ringed with golden stardust, volumetric rim lighting, 21:9 IMAX sci-fi film still", style: "Photorealistic", ratio: "21:9", motion: "Zoom In", duration: "10s", model: "MANSOOR_VEO_2_TURBO", videoUrl: SAMPLE_VIDEOS[1], art: ["#0D0A24","#9B72CB","#4285F4"] },
+      { id: "insp_pixar", title: "Red Panda Clockmaker", prompt: "Charming 3D animated film style cute red panda wearing brass aviator goggles assembling glowing holographic gears in a cozy candlelit wooden workshop, floating dust motes", style: "3D Pixar Style", ratio: "16:9", motion: "Static", duration: "5s", model: "MANSOOR_VEO_2_TURBO", videoUrl: SAMPLE_VIDEOS[2], art: ["#2A1810","#FBBC04","#D96570"] },
+      { id: "insp_iceland", title: "Icelandic Emerald Gorge", prompt: "High-speed FPV cinematic drone swooping through a misty emerald canyon in Iceland past roaring silver waterfalls at golden hour, sunbeams cutting through spray", style: "Drone Shot", ratio: "16:9", motion: "FPV Flythrough", duration: "10s", model: "CINEMATIC_PRO_4K", videoUrl: SAMPLE_VIDEOS[3], art: ["#0B241E","#34A853","#4285F4"] },
+      { id: "insp_anime", title: "Starlight Spirit Express", prompt: "Studio-quality anime scene of a luminous vintage train gliding over a mirror-like ocean under twin crescent moons and drifting sakura embers, sweeping camera pan", style: "Anime", ratio: "9:16", motion: "Pan Left/Right", duration: "10s", model: "ANIME_MOTION", videoUrl: SAMPLE_VIDEOS[4], art: ["#141038","#9B72CB","#D96570"] },
+      { id: "insp_slowmo", title: "Liquid Gold & Obsidian", prompt: "Ultra slow-motion macro shot of molten 24k gold ribbons swirling around a matte obsidian crystal prism, specular studio reflections at 1000fps", style: "Slow-Mo", ratio: "1:1", motion: "Zoom In", duration: "5s", model: "CINEMATIC_PRO_4K", videoUrl: SAMPLE_VIDEOS[5], art: ["#1F160C","#FBBC04","#9B72CB"] }
+    ];
+
+    const TEMPLATES = [
+      { id: "tpl_product", category: "Commercial", title: "Luxury Tech Reveal", prompt: "Sleek matte titanium smartwatch levitating inside a dark obsidian studio, dramatic electric-blue rim lights sweeping across sapphire glass, crisp macro reflections", model: "CINEMATIC_PRO_4K", style: "Slow-Mo", ratio: "16:9", motion: "Zoom In", duration: "5s" },
+      { id: "tpl_scifi", category: "Sci-Fi", title: "Orbital Station Sunrise", prompt: "Massive glass ring space station orbiting above a glowing turquoise Earth limb as golden sunrise flares across solar arrays, realistic NASA-grade cinematography", model: "CINEMATIC_PRO_4K", style: "Photorealistic", ratio: "21:9", motion: "Pan Left/Right", duration: "10s" },
+      { id: "tpl_reels", category: "Social Reels", title: "Bioluminescent Forest", prompt: "Vertical POV walk through an ancient midnight rainforest where glowing cyan ferns and floating spirit spores illuminate the mossy trail", model: "MANSOOR_VEO_2_TURBO", style: "Photorealistic", ratio: "9:16", motion: "FPV Flythrough", duration: "10s" },
+      { id: "tpl_anime", category: "Anime", title: "Rooftop Wind & Lanterns", prompt: "Hand-drawn modern anime rooftop at twilight overlooking a glowing city skyline, fluttering school scarf in warm breeze, drifting sky lanterns and lens bloom", model: "ANIME_MOTION", style: "Anime", ratio: "16:9", motion: "Pan Left/Right", duration: "10s" },
+      { id: "tpl_pixar", category: "3D Character", title: "Tiny Robot Barista", prompt: "Cute rounded brass robot barista carefully pouring glowing star-shaped latte art in a bustling cozy sunlit cafe, shallow depth of field, 3D animated film look", model: "MANSOOR_VEO_2_TURBO", style: "3D Pixar Style", ratio: "1:1", motion: "Static", duration: "5s" }
+    ];
+
+    const state = {
+      isDark: localStorage.getItem("mansoor_theme") !== "light",
+      watermark: localStorage.getItem("mansoor_watermark") !== "false",
+      provider: localStorage.getItem("mansoor_provider") || "SIMULATED",
+      apiKey: localStorage.getItem("mansoor_apikey") || "",
+      selectedModel: "MANSOOR_VEO_2_TURBO",
+      ratio: "16:9",
+      style: "Photorealistic",
+      motion: "Zoom In",
+      duration: "5s",
+      referenceImage: null,
+      isGenerating: false,
+      activePreviewId: null,
+      activeSessionId: null,
+      tempProvider: "SIMULATED",
+      sessions: [
+        {
+          id: "session_1",
+          title: "Neon Shibuya Midnight",
+          updatedAt: "12m ago",
+          art: INSPIRATION_CARDS[0].art,
+          messages: [
+            { id: "s1_u1", sender: "USER", text: "Cyberpunk Tokyo street in heavy midnight rain with neon reflections", tags: ["16:9", "Cyberpunk", "Pan Left/Right", "10s"] },
+            { id: "s1_a1", sender: "ASSISTANT", text: "Generated your 16:9 Cyberpunk clip with Cinematic Pro 4K. Want to adjust the lighting, pace, or camera angle?", time: "12m ago", video: { id: "v_s1", title: "Neon Shibuya Midnight", prompt: INSPIRATION_CARDS[0].prompt, model: "Cinematic Pro 4K", style: "Cyberpunk", motion: "Pan Left/Right", ratio: "16:9", duration: "10s", url: SAMPLE_VIDEOS[0] } }
+          ]
+        },
+        {
+          id: "session_2",
+          title: "Astral Nebula Drift",
+          updatedAt: "1h ago",
+          art: INSPIRATION_CARDS[1].art,
+          messages: [
+            { id: "s2_u1", sender: "USER", text: "Astronaut floating near a giant purple nebula with golden rings", tags: ["21:9", "Photorealistic", "Zoom In", "10s"] },
+            { id: "s2_a1", sender: "ASSISTANT", text: "Here is your 21:9 IMAX-framed cosmic drift sequence rendered with Mansoor Veo-2 Turbo.", time: "1h ago", video: { id: "v_s2", title: "Astral Nebula Drift", prompt: INSPIRATION_CARDS[1].prompt, model: "Mansoor Veo-2 Turbo (Free)", style: "Photorealistic", motion: "Zoom In", ratio: "21:9", duration: "10s", url: SAMPLE_VIDEOS[1] } }
+          ]
+        },
+        {
+          id: "session_3",
+          title: "Red Panda Clockmaker",
+          updatedAt: "Yesterday",
+          art: INSPIRATION_CARDS[2].art,
+          messages: [
+            { id: "s3_u1", sender: "USER", text: "Cute 3D red panda inventor tinkering with holographic gears", tags: ["16:9", "3D Pixar Style", "Static", "5s"] },
+            { id: "s3_a1", sender: "ASSISTANT", text: "Rendered your 3D Pixar-style workshop animation! Reply anytime to make it slow-motion or change the camera.", time: "Yesterday", video: { id: "v_s3", title: "Red Panda Clockmaker", prompt: INSPIRATION_CARDS[2].prompt, model: "Mansoor Veo-2 Turbo (Free)", style: "3D Pixar Style", motion: "Static", ratio: "16:9", duration: "5s", url: SAMPLE_VIDEOS[2] } }
+          ]
+        }
+      ]
+    };
+
+    function cardArtworkSvg(art, title) {
+      return `
+        <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style="display:block;">
+          <defs>
+            <linearGradient id="g_${title.replace(/\W/g,'')}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${art[0]}"/>
+              <stop offset="55%" stop-color="${art[1]}" stop-opacity="0.68"/>
+              <stop offset="100%" stop-color="${art[2]}" stop-opacity="0.82"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="250" fill="url(#g_${title.replace(/\W/g,'')})"/>
+          <circle cx="310" cy="65" r="95" fill="${art[2]}" opacity="0.28"/>
+          <circle cx="95" cy="185" r="110" fill="${art[1]}" opacity="0.25"/>
+          <path d="M0 195 Q120 140 230 185 T400 165 L400 250 L0 250 Z" fill="rgba(6,9,17,0.52)"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * Clean, well-commented video generation API bridge for Mansoor AI.
+     * Runs realistic built-in studio simulation out of the box, or dispatches
+     * real authenticated requests when a Google Veo / Fal.ai / Replicate key is saved.
+     */
+    async function generateVideoAPI(request, config, onStageUpdate) {
+      onStageUpdate({ text: "Mansoor AI is analyzing prompt...", progress: 30, idx: 0 });
+      await new Promise(r => setTimeout(r, 900));
+
+      onStageUpdate({ text: "Rendering frames...", progress: 68, idx: 1 });
+
+      let liveUrl = null;
+      if (config.provider !== "SIMULATED" && config.apiKey.trim()) {
+        const fullPrompt = `${request.prompt} | Style: ${request.style} | Camera: ${request.motion} | Aspect: ${request.ratio} | Duration: ${request.duration}`;
+        let res;
+        if (config.provider === "GOOGLE_VEO") {
+          res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/veo-2.0-generate-001:predictLongRunning", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": config.apiKey.trim() },
+            body: JSON.stringify({ instances: [{ prompt: fullPrompt }], parameters: { aspectRatio: request.ratio } })
+          });
+        } else if (config.provider === "FAL_AI") {
+          res = await fetch("https://queue.fal.run/fal-ai/veo2", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Key ${config.apiKey.trim()}` },
+            body: JSON.stringify({ prompt: fullPrompt, aspect_ratio: request.ratio, duration: request.duration })
+          });
+        } else {
+          res = await fetch("https://api.replicate.com/v1/predictions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Token ${config.apiKey.trim()}` },
+            body: JSON.stringify({ input: { prompt: fullPrompt, aspect_ratio: request.ratio } })
+          });
+        }
+        if (!res.ok) {
+          throw new Error(`Provider returned HTTP ${res.status}. Verify your API key or switch to Free Studio mode.`);
+        }
+        const data = await res.json().catch(() => ({}));
+        liveUrl = data.video_url || data.video?.url || null;
+      } else {
+        await new Promise(r => setTimeout(r, 1200));
+      }
+
+      onStageUpdate({ text: "Upscaling to HD...", progress: 96, idx: 2 });
+      await new Promise(r => setTimeout(r, 850));
+
+      const lower = request.prompt.toLowerCase();
+      let pickedUrl = liveUrl;
+      if (!pickedUrl) {
+        if (lower.includes("cyber") || lower.includes("neon") || request.style === "Cyberpunk") pickedUrl = SAMPLE_VIDEOS[0];
+        else if (lower.includes("space") || lower.includes("astronaut") || lower.includes("cosmos")) pickedUrl = SAMPLE_VIDEOS[1];
+        else if (lower.includes("panda") || lower.includes("robot") || request.style === "3D Pixar Style") pickedUrl = SAMPLE_VIDEOS[2];
+        else if (lower.includes("iceland") || lower.includes("waterfall") || request.style === "Drone Shot") pickedUrl = SAMPLE_VIDEOS[3];
+        else if (lower.includes("anime") || request.style === "Anime") pickedUrl = SAMPLE_VIDEOS[4];
+        else pickedUrl = SAMPLE_VIDEOS[Math.abs(request.prompt.length) % SAMPLE_VIDEOS.length];
+      }
+
+      const words = request.prompt.replace(/[^a-zA-Z0-9\s-]/g, "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+      const title = words.length ? words.map(w => w[0].toUpperCase() + w.slice(1)).join(" ") : "Mansoor AI Creation";
+
+      return {
+        id: "vid_" + Math.random().toString(36).slice(2, 9),
+        title,
+        prompt: request.prompt,
+        model: MODELS.find(m => m.id === state.selectedModel).name,
+        style: request.style,
+        motion: request.motion,
+        ratio: request.ratio,
+        duration: request.duration,
+        url: pickedUrl,
+        refImg: request.refImg || null
+      };
+    }
+
+    function classifyInput(text, hasActiveVideo, hasRefImg) {
+      const lower = text.trim().toLowerCase();
+      if (hasRefImg && !lower) return "NEW_VIDEO";
+      const chatStarts = ["what ", "how ", "why ", "can you", "could you", "give me", "suggest", "recommend", "ideas", "help", "explain", "tell me", "hello", "hi", "hey"];
+      if (lower.endsWith("?") || chatStarts.some(p => lower === p || lower.startsWith(p))) return "TEXT_CHAT";
+      const editWords = ["make it", "change ", "add ", "turn it", "switch to", "slow motion", "slow-mo", "night", "sunset", "zoom", "pan", "fpv", "cyberpunk", "anime", "pixar", "drone", "16:9", "9:16", "21:9", "1:1", "5s", "10s"];
+      if (hasActiveVideo && (lower.split(/\s+/).length <= 10 || editWords.some(k => lower.includes(k)))) return "VIDEO_REFINEMENT";
+      return "NEW_VIDEO";
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle("light", !state.isDark);
+      document.getElementById("themeToggleBtn").textContent = state.isDark ? "☀" : "☾";
+      document.getElementById("themeToggleBtn").style.color = state.isDark ? "#FBBF24" : "#4285F4";
+    }
+
+    function toggleTheme() {
+      state.isDark = !state.isDark;
+      localStorage.setItem("mansoor_theme", state.isDark ? "dark" : "light");
+      applyTheme();
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      if (window.innerWidth < 840) {
+        const next = typeof force === "boolean" ? force : !sb.classList.contains("open-mobile");
+        sb.classList.toggle("open-mobile", next);
+        bd.classList.toggle("open-mobile", next);
+      } else {
+        sb.classList.toggle("collapsed");
+      }
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("sessionList");
+      list.innerHTML = state.sessions.length === 0
+        ? `<div style="font-size:12px; color:var(--text-secondary); padding:6px;">Your chat sessions and generated videos will appear here.</div>`
+        : state.sessions.map(s => {
+            const vidCount = s.messages.filter(m => m.video).length;
+            const label = vidCount === 1 ? "1 video" : `${vidCount} videos`;
+            return `
+              <div class="session-item ${s.id === state.activeSessionId ? 'active' : ''}" onclick="selectSession('${s.id}')">
+                <div class="session-thumb">${cardArtworkSvg(s.art || INSPIRATION_CARDS[0].art, s.id)}</div>
+                <div class="session-meta">
+                  <div class="session-title">${escapeHtml(s.title)}</div>
+                  <div class="session-sub">${label} • ${s.updatedAt}</div>
+                </div>
+                <button class="icon-btn-sm" onclick="event.stopPropagation(); deleteSession('${s.id}')" title="Delete">🗑</button>
+              </div>
+            `;
+          }).join("");
+
+      document.getElementById("sidebarTemplates").innerHTML = TEMPLATES.slice(0, 3).map(t => `
+        <div class="tpl-card-mini" onclick="applyTemplate('${t.id}')">
+          <div class="tpl-card-mini-title">${t.category} • ${t.title}</div>
+          <div class="tpl-card-mini-desc">${escapeHtml(t.prompt)}</div>
+        </div>
+      `).join("");
+
+      const isLive = state.provider !== "SIMULATED" && state.apiKey.trim().length > 0;
+      document.getElementById("liveApiDot").style.display = isLive ? "block" : "none";
+      const provObj = PROVIDERS.find(p => p.id === state.provider);
+      document.getElementById("sidebarEngineStatus").textContent = isLive ? `Live: ${provObj.name}` : "Mode: Free Studio Simulation";
+    }
+
+    function renderWorkspace() {
+      const container = document.getElementById("stageScroll");
+      const session = state.sessions.find(s => s.id === state.activeSessionId);
+      const input = document.getElementById("promptInput");
+      input.placeholder = session ? 'Reply to refine video (e.g. "Make it night time") or ask anything…' : 'Describe a video, ask for ideas, or attach a frame…';
+
+      if (!session) {
+        container.innerHTML = `
+          <div class="hero-wrap">
+            <div class="hero-pill"><span style="color:var(--blue);">✦</span> Next-Gen AI Cinema • Unlimited Free Previews</div>
+            <h1 class="hero-title">Welcome to Mansoor AI — What video will you create today?</h1>
+            <p class="hero-sub">Tap any trending showcase card to preview live motion or try its prompt instantly.</p>
+            <div class="showcase-grid">
+              ${INSPIRATION_CARDS.map(card => `
+                <div class="insp-card">
+                  <div class="insp-media" onclick="toggleCardPreview('${card.id}')">
+                    ${cardArtworkSvg(card.art, card.id)}
+                    ${state.activePreviewId === card.id ? `<video src="${card.videoUrl}" autoplay loop muted playsinline></video>` : ''}
+                    <div class="insp-top-badges">
+                      <span class="glass-tag">${card.style}</span>
+                      <span class="glass-tag" style="color:#D2E3FC;">${card.ratio} • ${card.duration}</span>
+                    </div>
+                    <div class="preview-pill ${state.activePreviewId === card.id ? 'playing' : ''}">
+                      <span>${state.activePreviewId === card.id ? '■' : '▶'}</span>
+                      <span>${state.activePreviewId === card.id ? 'Playing' : 'Preview'}</span>
+                    </div>
+                  </div>
+                  <div class="insp-body">
+                    <div class="insp-title">${card.title}</div>
+                    <div class="insp-prompt">${escapeHtml(card.prompt)}</div>
+                    <button class="btn-try-prompt" onclick="tryInspiration('${card.id}')">
+                      <span style="color:var(--blue);">✦</span> Try Prompt
+                    </button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="footer-note">Powered by Mansoor AI • Free Next-Gen Video Generation</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="chat-wrap">
+            ${session.messages.map(m => {
+              if (m.sender === "USER") {
+                return `
+                  <div class="msg-row-user">
+                    <div class="user-bubble">
+                      ${m.refImg ? `<img src="${m.refImg}" alt="Reference frame"/>` : ''}
+                      <div style="font-size:15px; line-height:1.45;">${escapeHtml(m.text)}</div>
+                      ${m.tags && m.tags.length ? `<div class="tag-row">${m.tags.map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("")}</div>` : ''}
+                    </div>
+                  </div>
+                `;
+              }
+              return `
+                <div class="msg-row-assistant">
+                  <div class="m-avatar">
+                    <svg width="20" height="20" viewBox="0 0 100 100">
+                      <path d="M16 80 L16 24 L50 58 L84 24 L84 80" fill="none" stroke="#9B72CB" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div class="assistant-col">
+                    <div class="assistant-bubble">
+                      <div class="assistant-head">Mansoor AI <span class="assistant-time">• ${m.time || 'Just now'}</span></div>
+                      <div class="assistant-text">${escapeHtml(m.text)}</div>
+                    </div>
+                    ${m.suggestions ? m.suggestions.map((sg, i) => `
+                      <div class="suggestion-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                          <strong style="font-size:13.5px;">${escapeHtml(sg.title)}</strong>
+                          <span class="font-mono" style="font-size:10px; color:var(--purple);">${sg.ratio} • ${sg.style} • ${sg.duration}</span>
+                        </div>
+                        <div style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(sg.prompt)}</div>
+                        <button class="btn-gen-this" onclick="generateSuggestion('${m.id}', ${i})">✦ Generate This ▶</button>
+                      </div>
+                    `).join("") : ''}
+                    ${m.isGenerating ? renderShimmerCard(m.stage) : ''}
+                    ${m.video ? renderTheaterCard(m.video) : ''}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+            <div class="footer-note">Powered by Mansoor AI • Free Next-Gen Video Generation</div>
+          </div>
+        `;
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function renderShimmerCard(stage) {
+      const s = stage || { text: "Mansoor AI is analyzing prompt...", progress: 30, idx: 0 };
+      const steps = ["Mansoor AI is analyzing prompt", "Rendering frames", "Upscaling to HD"];
+      return `
+        <div class="shimmer-card">
+          <div class="shimmer-stage">
+            <div class="shimmer-orb">✦</div>
+            <div style="font-size:16px; font-weight:600;">${s.text}</div>
+          </div>
+          <div class="step-row">
+            ${steps.map((label, i) => `
+              <div class="step-pill ${i < s.idx ? 'done' : i === s.idx ? 'active' : ''}">
+                <span>✓</span><span>${label}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-secondary);" class="font-mono">
+            <span>Mansoor AI Neural Renderer</span>
+            <span style="color:var(--blue);">${s.progress}%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${s.progress}%;"></div></div>
+        </div>
+      `;
+    }
+
+    function renderTheaterCard(v) {
+      return `
+        <div class="theater-card" id="card_${v.id}">
+          <div class="theater-head">
+            <div>
+              <div style="font-size:16px; font-weight:600;">${escapeHtml(v.title)}</div>
+              <div style="font-size:12px; color:var(--text-secondary);">${v.model} • ${v.style} • ${v.motion}</div>
+            </div>
+            <button class="watermark-toggle ${state.watermark ? 'on' : ''}" onclick="toggleWatermark()">
+              <span>✓</span><span>Watermark: ${state.watermark ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
+          <div class="video-stage">
+            <div class="video-frame">
+              <video id="vid_${v.id}" src="${v.url}" autoplay loop playsinline onclick="toggleVideoPlay('${v.id}')" ontimeupdate="syncVideoSeek('${v.id}')"></video>
+              <span class="glass-tag" style="position:absolute; top:10px; left:10px;">${v.ratio} • ${v.duration}</span>
+              ${state.watermark ? `<div class="corner-watermark"><span style="color:var(--blue);">✦</span> Created with Mansoor AI</div>` : ''}
+            </div>
+            <div class="video-controls-overlay">
+              <input id="seek_${v.id}" type="range" class="seek-slider" min="0" max="100" value="0" oninput="seekVideo('${v.id}', this.value)" />
+              <div class="controls-row">
+                <div class="ctrl-group">
+                  <button id="playbtn_${v.id}" class="ctrl-btn" onclick="toggleVideoPlay('${v.id}')">⏸</button>
+                  <span id="time_${v.id}">0:00 / 0:00</span>
+                </div>
+                <div class="ctrl-group">
+                  <button id="mutebtn_${v.id}" class="ctrl-btn" onclick="toggleVideoMute('${v.id}')">🔊</button>
+                  <button id="loopbtn_${v.id}" class="ctrl-btn" style="color:var(--blue);" onclick="toggleVideoLoop('${v.id}')">🔁</button>
+                  <button id="speedbtn_${v.id}" class="ctrl-btn speed-pill" onclick="cycleVideoSpeed('${v.id}')">1x</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions-row">
+            <a class="action-btn primary" style="text-decoration:none;" href="${v.url}" download="MansoorAI_${v.title.replace(/\W+/g,'_')}.mp4" target="_blank">⬇ Download HD (MP4)</a>
+            <button class="action-btn" onclick="copyText(${JSON.stringify(v.prompt)}, 'Prompt copied to clipboard!')">⧉ Copy Prompt</button>
+            <button class="action-btn" onclick="remixVideo('${v.id}')">↻ Remix Video</button>
+            <button class="action-btn" onclick="shareVideo('${v.id}')">↗ Share Link</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleVideoPlay(id) {
+      const v = document.getElementById("vid_" + id);
+      const b = document.getElementById("playbtn_" + id);
+      if (!v) return;
+      if (v.paused) { v.play(); b.textContent = "⏸"; } else { v.pause(); b.textContent = "▶"; }
+    }
+    function toggleVideoMute(id) {
+      const v = document.getElementById("vid_" + id);
+      const b = document.getElementById("mutebtn_" + id);
+      if (!v) return;
+      v.muted = !v.muted;
+      b.textContent = v.muted ? "🔇" : "🔊";
+    }
+    function toggleVideoLoop(id) {
+      const v = document.getElementById("vid_" + id);
+      const b = document.getElementById("loopbtn_" + id);
+      if (!v) return;
+      v.loop = !v.loop;
+      b.style.color = v.loop ? "var(--blue)" : "rgba(255,255,255,0.6)";
+    }
+    function cycleVideoSpeed(id) {
+      const v = document.getElementById("vid_" + id);
+      const b = document.getElementById("speedbtn_" + id);
+      if (!v) return;
+      const speeds = [0.5, 1, 1.5, 2];
+      const next = speeds[(speeds.indexOf(v.playbackRate) + 1) % speeds.length];
+      v.playbackRate = next;
+      b.textContent = next + "x";
+    }
+    function seekVideo(id, val) {
+      const v = document.getElementById("vid_" + id);
+      if (v && v.duration) v.currentTime = (val / 100) * v.duration;
+    }
+    function syncVideoSeek(id) {
+      const v = document.getElementById("vid_" + id);
+      const s = document.getElementById("seek_" + id);
+      const t = document.getElementById("time_" + id);
+      if (!v || !v.duration) return;
+      s.value = (v.currentTime / v.duration) * 100;
+      t.textContent = `${fmtSec(v.currentTime)} / ${fmtSec(v.duration)}`;
+    }
+    function fmtSec(sec) {
+      const s = Math.floor(sec || 0);
+      return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    }
+
+    function toggleCardPreview(id) {
+      state.activePreviewId = state.activePreviewId === id ? null : id;
+      renderWorkspace();
+    }
+
+    function tryInspiration(id) {
+      const c = INSPIRATION_CARDS.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("promptInput").value = c.prompt;
+      state.selectedModel = c.model;
+      state.ratio = c.ratio;
+      state.style = c.style;
+      state.motion = c.motion;
+      state.duration = c.duration;
+      syncChipsUI();
+      showToast(`Loaded "${c.title}" into prompt bar!`);
+    }
+
+    function applyTemplate(id) {
+      const t = TEMPLATES.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("promptInput").value = t.prompt;
+      state.selectedModel = t.model;
+      state.ratio = t.ratio;
+      state.style = t.style;
+      state.motion = t.motion;
+      state.duration = t.duration;
+      syncChipsUI();
+      closeTemplatesModal();
+      if (window.innerWidth < 840) toggleSidebar(false);
+      showToast(`Template "${t.title}" applied!`);
+    }
+
+    function startNewChat() {
+      state.activeSessionId = null;
+      state.activePreviewId = null;
+      if (window.innerWidth < 840) toggleSidebar(false);
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function selectSession(id) {
+      state.activeSessionId = id;
+      if (window.innerWidth < 840) toggleSidebar(false);
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function deleteSession(id) {
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      if (state.activeSessionId === id) state.activeSessionId = null;
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.referenceImage = ev.target.result;
+        document.getElementById("refPreviewImg").src = state.referenceImage;
+        document.getElementById("refPreviewWrap").style.display = "inline-flex";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReferenceImage() {
+      state.referenceImage = null;
+      document.getElementById("imageFileInput").value = "";
+      document.getElementById("refPreviewWrap").style.display = "none";
+    }
+
+    function magicEnhancePrompt() {
+      const input = document.getElementById("promptInput");
+      const raw = input.value.trim();
+      if (!raw) {
+        input.value = `A serene futuristic floating glass observatory suspended above misty emerald fjords at twilight, volumetric golden sunbeams piercing clouds, ultra-detailed ${state.style.toLowerCase()} cinematography, ${state.motion.toLowerCase()} camera movement.`;
+      } else if (!raw.toLowerCase().includes("cinematography")) {
+        const lead = raw.toLowerCase().includes("cat") && raw.toLowerCase().includes("space")
+          ? "An expressive tabby cat inside a sleek illuminated glass astronaut helmet drifting weightlessly through a luminous violet nebula"
+          : raw.charAt(0).toUpperCase() + raw.slice(1);
+        input.value = `${lead}, crafted in ${state.style.toLowerCase()} cinematography with dramatic volumetric rim lighting, smooth ${state.motion.toLowerCase()} camera choreography, and crisp ${state.ratio} framing.`;
+      }
+      autoResizeInput(input);
+      showToast("Prompt enhanced with Mansoor AI cinematic direction!");
+    }
+
+    function handleInputKey(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function autoResizeInput(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 120) + "px";
+    }
+
+    async function sendMessage(forceVideo = false) {
+      if (state.isGenerating) return;
+      const inputEl = document.getElementById("promptInput");
+      const raw = inputEl.value.trim();
+      const refImg = state.referenceImage;
+      if (!raw && !refImg) {
+        showToast("Type a message, prompt, or attach a starting frame.");
+        return;
+      }
+
+      let session = state.sessions.find(s => s.id === state.activeSessionId);
+      const prevVideoMsg = session ? [...session.messages].reverse().find(m => m.video) : null;
+      const prevVideo = prevVideoMsg ? prevVideoMsg.video : null;
+      const intent = forceVideo ? "NEW_VIDEO" : classifyInput(raw, !!prevVideo, !!refImg);
+      const displayText = raw || "Animate this starting frame with smooth cinematic motion";
+
+      const tags = intent === "TEXT_CHAT" ? ["Chat"] : [state.ratio, state.style, state.motion, state.duration];
+      const userMsg = { id: "u_" + Date.now(), sender: "USER", text: displayText, refImg, tags };
+
+      if (!session) {
+        const titleWords = displayText.replace(/[^a-zA-Z0-9\s-]/g, "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+        session = {
+          id: "session_" + Date.now(),
+          title: titleWords.length ? titleWords.map(w => w[0].toUpperCase() + w.slice(1)).join(" ") : "Mansoor AI Chat",
+          updatedAt: "Just now",
+          art: INSPIRATION_CARDS[Math.floor(Math.random() * INSPIRATION_CARDS.length)].art,
+          messages: [userMsg]
+        };
+        state.sessions.unshift(session);
+        state.activeSessionId = session.id;
+      } else {
+        session.messages.push(userMsg);
+        session.updatedAt = "Just now";
+      }
+
+      inputEl.value = "";
+      autoResizeInput(inputEl);
+      clearReferenceImage();
+      renderSidebar();
+      renderWorkspace();
+
+      if (intent === "TEXT_CHAT") {
+        const lower = displayText.toLowerCase();
+        const sugs = lower.includes("sci-fi") || lower.includes("space")
+          ? [
+              { title: "Orbital Ring Sunrise", prompt: "Colossal glass orbital habitat ring rotating above a glowing sapphire Earth as golden sunrise flares across solar sails", style: "Photorealistic", ratio: "21:9", motion: "Pan Left/Right", duration: "10s" },
+              { title: "Cyberpunk Hovercar Chase", prompt: "Sleek obsidian hovercar weaving through rain-soaked neon canyons of Neo-Tokyo at midnight", style: "Cyberpunk", ratio: "16:9", motion: "FPV Flythrough", duration: "10s" }
+            ]
+          : [
+              { title: "Bioluminescent Canyon FPV", prompt: "Agile FPV drone soaring through a mist-filled twilight canyon lit by bioluminescent turquoise waterfalls", style: "Drone Shot", ratio: "16:9", motion: "FPV Flythrough", duration: "10s" },
+              { title: "Neon Rain Street", prompt: "Moody rain-drenched cyberpunk boulevard at midnight with holographic koi swimming through mist", style: "Cyberpunk", ratio: "9:16", motion: "Zoom In", duration: "5s" }
+            ];
+        const reply = prevVideo
+          ? `Sure! You can refine "${prevVideo.title}" right here by replying with edits like "Make it night time" or "Add slow motion", or tap "Generate This" on an idea below:`
+          : "Welcome to Mansoor AI! Describe any scene to generate a video, upload a starting frame, or try one of these ready-to-render ideas:";
+        const aMsg = { id: "a_" + Date.now(), sender: "ASSISTANT", text: "", time: "Just now", suggestions: null };
+        session.messages.push(aMsg);
+        for (const word of reply.split(" ")) {
+          aMsg.text += (aMsg.text ? " " : "") + word;
+          renderWorkspace();
+          await new Promise(r => setTimeout(r, 24));
+        }
+        aMsg.suggestions = sugs;
+        renderWorkspace();
+        return;
+      }
+
+      let finalPrompt = displayText;
+      let intro = `Generating your ${state.ratio} ${state.style.toLowerCase()} video with ${MODELS.find(m => m.id === state.selectedModel).name}…`;
+      if (intent === "VIDEO_REFINEMENT" && prevVideo) {
+        const lower = displayText.toLowerCase();
+        if (lower.includes("slow")) state.style = "Slow-Mo";
+        if (lower.includes("night")) finalPrompt = `${prevVideo.prompt}, updated direction: ${displayText} with moody moonlight and glowing reflections`;
+        else finalPrompt = `${prevVideo.prompt}, updated direction: ${displayText}`;
+        if (lower.includes("10s")) state.duration = "10s";
+        if (lower.includes("anime")) state.style = "Anime";
+        if (lower.includes("cyberpunk")) state.style = "Cyberpunk";
+        syncChipsUI();
+        intro = `Got it! Applying "${displayText}" to your previous scene and rendering the updated video below…`;
+      }
+
+      state.isGenerating = true;
+      document.getElementById("sendBtn").disabled = true;
+      const aMsg = { id: "a_" + Date.now(), sender: "ASSISTANT", text: intro, time: "Just now", isGenerating: true, stage: { text: "Mansoor AI is analyzing prompt...", progress: 30, idx: 0 } };
+      session.messages.push(aMsg);
+      renderWorkspace();
+
+      try {
+        const video = await generateVideoAPI(
+          { prompt: finalPrompt, style: state.style, motion: state.motion, ratio: state.ratio, duration: state.duration, refImg },
+          { provider: state.provider, apiKey: state.apiKey },
+          stage => { aMsg.stage = stage; renderWorkspace(); }
+        );
+        aMsg.isGenerating = false;
+        aMsg.video = video;
+        aMsg.text = `${intro}\nReady! Reply below to edit lighting, pacing, or camera motion.`;
+      } catch (err) {
+        aMsg.isGenerating = false;
+        aMsg.text = `I couldn't complete that render: ${err.message}`;
+        showToast(err.message);
+      } finally {
+        state.isGenerating = false;
+        document.getElementById("sendBtn").disabled = false;
+        renderSidebar();
+        renderWorkspace();
+      }
+    }
+
+    function generateSuggestion(msgId, idx) {
+      const session = state.sessions.find(s => s.id === state.activeSessionId);
+      const msg = session && session.messages.find(m => m.id === msgId);
+      const sg = msg && msg.suggestions && msg.suggestions[idx];
+      if (!sg) return;
+      document.getElementById("promptInput").value = sg.prompt;
+      state.style = sg.style;
+      state.ratio = sg.ratio;
+      state.motion = sg.motion;
+      state.duration = sg.duration;
+      syncChipsUI();
+      sendMessage(true);
+    }
+
+    function remixVideo(videoId) {
+      const session = state.sessions.find(s => s.id === state.activeSessionId);
+      const msg = session && session.messages.find(m => m.video && m.video.id === videoId);
+      if (!msg) return;
+      const v = msg.video;
+      document.getElementById("promptInput").value = v.prompt;
+      state.ratio = v.ratio;
+      state.style = v.style;
+      state.motion = v.motion;
+      state.duration = v.duration;
+      syncChipsUI();
+      showToast("Prompt & style loaded into editor for remixing!");
+    }
+
+    function shareVideo(videoId) {
+      const session = state.sessions.find(s => s.id === state.activeSessionId);
+      const msg = session && session.messages.find(m => m.video && m.video.id === videoId);
+      if (!msg) return;
+      const v = msg.video;
+      const text = `Check out "${v.title}" created with Mansoor AI!\nPrompt: "${v.prompt}"\n${v.url}`;
+      if (navigator.share) navigator.share({ title: `Mansoor AI — ${v.title}`, text, url: v.url }).catch(() => {});
+      else copyText(text, "Share link copied to clipboard!");
+    }
+
+    function shareMansoorApp() {
+      const url = window.location.href;
+      const text = `Try Mansoor AI — Free Next-Gen AI Video Generator! ${url}`;
+      if (navigator.share) navigator.share({ title: "Mansoor AI — Free AI Video Studio", text, url }).catch(() => {});
+      else copyText(text, "Mansoor AI invite link copied!");
+    }
+
+    function copyText(text, toastMsg) {
+      navigator.clipboard?.writeText(text).then(() => showToast(toastMsg)).catch(() => showToast(toastMsg));
+    }
+
+    function toggleWatermark() {
+      state.watermark = !state.watermark;
+      localStorage.setItem("mansoor_watermark", state.watermark);
+      document.getElementById("settingsWatermarkCheck").checked = state.watermark;
+      renderWorkspace();
+    }
+
+    function cycleDuration() {
+      state.duration = state.duration === "5s" ? "10s" : "5s";
+      syncChipsUI();
+    }
+
+    function syncChipsUI() {
+      const m = MODELS.find(x => x.id === state.selectedModel);
+      document.getElementById("selectedModelLabel").textContent = m.name;
+      const rObj = RATIOS.find(x => x.label === state.ratio);
+      document.getElementById("chipRatioLabel").textContent = `${rObj.label} (${rObj.hint})`;
+      document.getElementById("chipStyleLabel").textContent = state.style;
+      document.getElementById("chipMotionLabel").textContent = state.motion;
+      document.getElementById("chipDurationLabel").textContent = state.duration;
+      populateDropdowns();
+    }
+
+    function populateDropdowns() {
+      document.getElementById("modelDropdown").innerHTML = MODELS.map(m => `
+        <button class="dropdown-item" onclick="state.selectedModel='${m.id}'; syncChipsUI(); closeAllDropdowns();">
+          <div>
+            <div style="font-weight:600;">${m.name} <span class="brand-badge">${m.badge}</span></div>
+            <div style="font-size:11px; color:var(--text-secondary);">${m.sub}</div>
+          </div>
+          ${state.selectedModel === m.id ? '<span style="color:var(--blue);">✓</span>' : ''}
+        </button>
+      `).join("");
+
+      document.getElementById("ratioDropdown").innerHTML = RATIOS.map(r => `
+        <button class="dropdown-item" onclick="state.ratio='${r.label}'; syncChipsUI(); closeAllDropdowns();">
+          <span>${r.label} • ${r.hint}</span>
+          ${state.ratio === r.label ? '<span style="color:var(--blue);">✓</span>' : ''}
+        </button>
+      `).join("");
+
+      document.getElementById("styleDropdown").innerHTML = STYLES.map(s => `
+        <button class="dropdown-item" onclick="state.style='${s}'; syncChipsUI(); closeAllDropdowns();">
+          <span>${s}</span>
+          ${state.style === s ? '<span style="color:var(--blue);">✓</span>' : ''}
+        </button>
+      `).join("");
+
+      document.getElementById("motionDropdown").innerHTML = MOTIONS.map(mo => `
+        <button class="dropdown-item" onclick="state.motion='${mo}'; syncChipsUI(); closeAllDropdowns();">
+          <span>${mo}</span>
+          ${state.motion === mo ? '<span style="color:var(--blue);">✓</span>' : ''}
+        </button>
+      `).join("");
+    }
+
+    function toggleDropdown(id, e) {
+      e.stopPropagation();
+      const target = document.getElementById(id);
+      const wasOpen = target.classList.contains("open");
+      closeAllDropdowns();
+      if (!wasOpen) target.classList.add("open");
+    }
+    function closeAllDropdowns() {
+      document.querySelectorAll(".dropdown-menu").forEach(d => d.classList.remove("open"));
+    }
+    document.addEventListener("click", closeAllDropdowns);
+
+    function openSettingsModal() {
+      state.tempProvider = state.provider;
+      document.getElementById("apiKeyInput").value = state.apiKey;
+      document.getElementById("settingsWatermarkCheck").checked = state.watermark;
+      renderProviderOptions();
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
+    function renderProviderOptions() {
+      document.getElementById("providerList").innerHTML = PROVIDERS.map(p => `
+        <div class="provider-opt ${state.tempProvider === p.id ? 'selected' : ''}" onclick="state.tempProvider='${p.id}'; renderProviderOptions();">
+          <input type="radio" name="prov" ${state.tempProvider === p.id ? 'checked' : ''} style="accent-color:var(--blue);"/>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13px; font-weight:600;">${p.name}</div>
+            <div class="font-mono" style="font-size:10px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.hint}</div>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("apiKeyGroup").style.display = state.tempProvider === "SIMULATED" ? "none" : "block";
+    }
+    function resetEngineFree() {
+      state.tempProvider = "SIMULATED";
+      document.getElementById("apiKeyInput").value = "";
+      saveSettingsModal();
+    }
+    function saveSettingsModal() {
+      state.provider = state.tempProvider;
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem("mansoor_provider", state.provider);
+      localStorage.setItem("mansoor_apikey", state.apiKey);
+      closeSettingsModal();
+      renderSidebar();
+      showToast(`Saved engine: ${PROVIDERS.find(p => p.id === state.provider).name}`);
+    }
+
+    function openTemplatesModal() {
+      document.getElementById("templatesModalList").innerHTML = TEMPLATES.map(t => `
+        <div class="suggestion-card" style="cursor:pointer;" onclick="applyTemplate('${t.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">${t.title}</strong>
+            <span class="font-mono" style="font-size:10px; color:var(--blue);">${t.ratio} • ${t.duration}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(t.prompt)}</div>
+          <div class="font-mono" style="font-size:10px; color:var(--purple);">${t.category} • ${t.style}</div>
+        </div>
+      `).join("");
+      document.getElementById("templatesModal").classList.add("open");
+    }
+    function closeTemplatesModal() { document.getElementById("templatesModal").classList.remove("open"); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    applyTheme();
+    syncChipsUI();
+    renderSidebar();
+    renderWorkspace();
+  </script>
+</body>
+</html>
